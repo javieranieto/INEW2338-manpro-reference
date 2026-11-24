@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import edu.tstc.autoshop.model.Customer;
 import edu.tstc.autoshop.model.RepairOrder;
 import edu.tstc.autoshop.model.Vehicle;
+import edu.tstc.autoshop.service.InvalidRepairOrderException;
 
 /**
  * Lets the web page create repair orders and see the list of them.
@@ -49,7 +50,7 @@ public class RepairOrderController {
         try {
             // The constructor sends the priority through setPriority(),
             // and then setSummary() checks the summary. If either one is bad,
-            // it throws an IllegalArgumentException and Java jumps straight
+            // it throws an InvalidRepairOrderException and Java jumps straight
             // to the catch block below. The rest of this try block is skipped,
             // so a bad order never gets added to the list.
             RepairOrder order = new RepairOrder(customer, vehicle, "Open", priority);
@@ -57,7 +58,7 @@ public class RepairOrderController {
 
             repairOrders.add(order);
             return ResponseEntity.ok(order);
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidRepairOrderException e) {
             // e.getMessage() is the text we wrote in RepairOrder when we threw
             // the error, for example "Summary can't be blank."
             return ResponseEntity.badRequest().body(e.getMessage());

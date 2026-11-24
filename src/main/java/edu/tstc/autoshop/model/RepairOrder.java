@@ -1,5 +1,7 @@
 package edu.tstc.autoshop.model;
 
+import edu.tstc.autoshop.service.InvalidRepairOrderException;
+
 /**
  * One visit to the shop: a customer brings a vehicle in for work.
  *
@@ -64,7 +66,7 @@ public class RepairOrder {
     // with an error, so a bad priority never gets stored.
     public void setPriority(String priority) {
         if (!"LOW".equals(priority) && !"MEDIUM".equals(priority) && !"HIGH".equals(priority)) {
-            throw new IllegalArgumentException(
+            throw new InvalidRepairOrderException(
                     "Priority must be LOW, MEDIUM, or HIGH, but was: " + priority);
         }
         this.priority = priority;
@@ -77,10 +79,10 @@ public class RepairOrder {
     // The summary can't be missing (null) or empty/only spaces (blank).
     public void setSummary(String summary) {
         if (summary == null) {
-            throw new IllegalArgumentException("Summary is required.");
+            throw new InvalidRepairOrderException("Summary is required.");
         }
         if (summary.isBlank()) {
-            throw new IllegalArgumentException("Summary can't be blank.");
+            throw new InvalidRepairOrderException("Summary can't be blank.");
         }
         this.summary = summary;
     }

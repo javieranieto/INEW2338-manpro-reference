@@ -17,6 +17,8 @@ public class RepairOrder {
     private String status;
     // How urgent the job is: "LOW", "MEDIUM", or "HIGH".
     private String priority;
+    // What needs doing, in plain words, for example: "Oil change and tire rotation".
+    private String summary;
 
     // Constructor: a repair order needs a customer, a vehicle, a status,
     // and a priority.
@@ -24,7 +26,8 @@ public class RepairOrder {
         this.customer = customer;
         this.vehicle = vehicle;
         this.status = status;
-        this.priority = priority;
+        // Go through the setter so the priority gets checked here too.
+        setPriority(priority);
     }
 
     // --- Getters and setters ---
@@ -57,12 +60,33 @@ public class RepairOrder {
         return priority;
     }
 
+    // Only "LOW", "MEDIUM", or "HIGH" are allowed. Anything else stops here
+    // with an error, so a bad priority never gets stored.
     public void setPriority(String priority) {
+        if (!"LOW".equals(priority) && !"MEDIUM".equals(priority) && !"HIGH".equals(priority)) {
+            throw new IllegalArgumentException(
+                    "Priority must be LOW, MEDIUM, or HIGH, but was: " + priority);
+        }
         this.priority = priority;
     }
 
+    public String getSummary() {
+        return summary;
+    }
+
+    // The summary can't be missing (null) or empty/only spaces (blank).
+    public void setSummary(String summary) {
+        if (summary == null) {
+            throw new IllegalArgumentException("Summary is required.");
+        }
+        if (summary.isBlank()) {
+            throw new IllegalArgumentException("Summary can't be blank.");
+        }
+        this.summary = summary;
+    }
+
     // Returns true only when the priority is "HIGH".
-    // "LOW", "MEDIUM", or anything else returns false.
+    // "LOW" or "MEDIUM" returns false.
     public boolean isUrgent() {
         // For text (Strings) we compare with .equals(), not ==.
         // Writing "HIGH" first means this still works if priority is null.
@@ -75,7 +99,7 @@ public class RepairOrder {
     // Describes the whole order in one line by reusing the display
     // methods from Customer and Vehicle. For example:
     // "Maria Lopez (555-1234) - Toyota Corolla [ABC-123] - Open"
-    public String getSummary() {
+    public String getDisplayName() {
         return customer.getDisplayName()
                 + " - " + vehicle.getDisplayName()
                 + " - " + status;

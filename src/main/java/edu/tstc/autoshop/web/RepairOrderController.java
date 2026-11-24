@@ -2,6 +2,7 @@ package edu.tstc.autoshop.web;
 
 import java.util.ArrayList;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,21 +36,31 @@ public class RepairOrderController {
     // The form on the page sends a summary and a priority here.
     // We build a new order for our sample customer and vehicle,
     // then add it to the list.
+    //
+    // ResponseEntity lets us choose the answer we send back:
+    // - if everything is OK: status 200 and the new order (as JSON)
+    // - if the data is bad:  status 400 ("Bad Request") and a short message (as text)
     @PostMapping("/api/repair-orders")
-    public RepairOrder createRepairOrder(@RequestParam String summary, @RequestParam String priority) {
+    public ResponseEntity<Object> createRepairOrder(@RequestParam String summary, @RequestParam String priority) {
         // The same sample customer and vehicle every time, for now.
         Customer customer = new Customer("Maria Lopez", "555-1234");
         Vehicle vehicle = new Vehicle("Toyota", "Corolla", "ABC-123");
 
-        // The constructor sends the priority through setPriority(),
-        // and then setSummary() checks the summary. If either one is bad,
-        // it throws an IllegalArgumentException and we stop right there,
-        // so the line that adds the order to the list never runs.
-        // (No error handling yet, on purpose.)
-        RepairOrder order = new RepairOrder(customer, vehicle, "Open", priority);
-        order.setSummary(summary);
+        try {
+            // The constructor sends the priority through setPriority(),
+            // and then setSummary() checks the summary. If either one is bad,
+            // it throws an IllegalArgumentException and Java jumps straight
+            // to the catch block below. The rest of this try block is skipped,
+            // so a bad order never gets added to the list.
+            RepairOrder order = new RepairOrder(customer, vehicle, "Open", priority);
+            order.setSummary(summary);
 
-        repairOrders.add(order);
-        return order;
+            repairOrders.add(order);
+            return ResponseEntity.ok(order);
+        } catch (IllegalArgumentException e) {
+            // e.getMessage() is the text we wrote in RepairOrder when we threw
+            // the error, for example "Summary can't be blank."
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

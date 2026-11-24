@@ -31,6 +31,8 @@
               padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
         .orders button { margin-top: 14px; width: 100%; min-height: 44px; font-size: 16px; font-weight: 700;
               color: #fff; background: #15795f; border: none; border-radius: 8px; cursor: pointer; }
+        .orders .error { margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 15px;
+              background: #fee2e2; color: #b91c1c; }
         .orders ul { margin: 14px 0 0; padding-left: 20px; color: #334155; font-size: 15px; }
         .orders li { margin: 4px 0; }
     </style>
@@ -67,6 +69,8 @@
 
                 <button type="submit">Create repair order</button>
             </form>
+            <!-- If the server says the data is bad, its message shows up here. -->
+            <p id="orderMessage" class="error" hidden></p>
 
             <h2 style="margin-top: 22px;">Repair orders</h2>
             <!-- showOrders() below fills this list. -->
@@ -117,17 +121,29 @@
                 });
         }
 
-        // When the form is submitted, send the summary and priority to the server,
-        // then show the list again. (No error handling yet, on purpose.)
+        // When the form is submitted, send the summary and priority to the server.
+        // If the server accepts it, clear the form and show the list again.
+        // If the server says the data is bad (status 400), show its message on the page.
         document.getElementById("orderForm").addEventListener("submit", function (event) {
             event.preventDefault();   // stay on this page instead of loading a new one
 
             var form = document.getElementById("orderForm");
+            var message = document.getElementById("orderMessage");
             fetch("/api/repair-orders", {
                 method: "POST",
                 body: new URLSearchParams(new FormData(form))   // sends summary=...&priority=...
-            }).then(function () {
-                showOrders();
+            }).then(function (response) {
+                if (response.ok) {
+                    message.hidden = true;   // hide any old error
+                    form.reset();
+                    showOrders();
+                } else {
+                    // The server sent back plain text, like "Summary can't be blank."
+                    response.text().then(function (text) {
+                        message.textContent = text;
+                        message.hidden = false;
+                    });
+                }
             });
         });
 

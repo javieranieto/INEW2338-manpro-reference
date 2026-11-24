@@ -33,4 +33,8 @@ Stop the server with **Ctrl+C**.
 ## Progress
 
 - **Module 1 — done:** the project runs as a web app; a welcome page shows in the browser. 🎉
-- Next: Module 2 adds the data (customers, vehicles, repair orders) and shows them on the page.
+- **Module 2 — done:** the core classes (`Customer`, `Vehicle`, `RepairOrder`) and the customer list on the page.
+- **Module 3 — done:** business rules. `isUrgent()`, validation in the setters, a form to create repair
+  orders (kept in memory for now), a friendly red message when the data is bad, and our own
+  `InvalidRepairOrderException`.
+- Next: Module 4 saves the repair orders in a real database, so they're still there after a restart.

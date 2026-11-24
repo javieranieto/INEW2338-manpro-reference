@@ -24,6 +24,15 @@
         .customers h2 { font-size: 16px; margin: 0 0 10px; color: #0f172a; }
         .customers ul { margin: 0; padding-left: 20px; color: #334155; font-size: 15px; }
         .customers li { margin: 4px 0; }
+        .orders { margin-top: 26px; text-align: left; }
+        .orders h2 { font-size: 16px; margin: 0 0 10px; color: #0f172a; }
+        .orders label { display: block; font-size: 14px; color: #334155; margin: 10px 0 4px; }
+        .orders input, .orders select { width: 100%; box-sizing: border-box; font-size: 16px;
+              padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .orders button { margin-top: 14px; width: 100%; min-height: 44px; font-size: 16px; font-weight: 700;
+              color: #fff; background: #15795f; border: none; border-radius: 8px; cursor: pointer; }
+        .orders ul { margin: 14px 0 0; padding-left: 20px; color: #334155; font-size: 15px; }
+        .orders li { margin: 4px 0; }
     </style>
 </head>
 <body>
@@ -38,6 +47,30 @@
             <h2>Customers</h2>
             <!-- The script below fills this list after the page loads. -->
             <ul id="customerList">
+                <li>Loading…</li>
+            </ul>
+        </div>
+
+        <div class="orders">
+            <h2>New repair order</h2>
+            <p>For our sample customer: Maria Lopez, Toyota Corolla [ABC-123]</p>
+            <form id="orderForm">
+                <label for="summary">What needs doing?</label>
+                <input id="summary" name="summary" type="text" placeholder="Oil change and tire rotation">
+
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                </select>
+
+                <button type="submit">Create repair order</button>
+            </form>
+
+            <h2 style="margin-top: 22px;">Repair orders</h2>
+            <!-- showOrders() below fills this list. -->
+            <ul id="orderList">
                 <li>Loading…</li>
             </ul>
         </div>
@@ -60,6 +93,45 @@
                     list.appendChild(item);
                 }
             });
+
+        // Ask the server for the saved repair orders and show each one.
+        function showOrders() {
+            fetch("/api/repair-orders")
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (orders) {
+                    var list = document.getElementById("orderList");
+                    list.innerHTML = "";
+
+                    if (orders.length === 0) {
+                        list.innerHTML = "<li>No repair orders yet.</li>";
+                    }
+
+                    for (var i = 0; i < orders.length; i++) {
+                        var item = document.createElement("li");
+                        item.textContent = orders[i].summary + " (" + orders[i].priority + ") - "
+                                + orders[i].customer.name;
+                        list.appendChild(item);
+                    }
+                });
+        }
+
+        // When the form is submitted, send the summary and priority to the server,
+        // then show the list again. (No error handling yet, on purpose.)
+        document.getElementById("orderForm").addEventListener("submit", function (event) {
+            event.preventDefault();   // stay on this page instead of loading a new one
+
+            var form = document.getElementById("orderForm");
+            fetch("/api/repair-orders", {
+                method: "POST",
+                body: new URLSearchParams(new FormData(form))   // sends summary=...&priority=...
+            }).then(function () {
+                showOrders();
+            });
+        });
+
+        showOrders();
     </script>
 </body>
 </html>

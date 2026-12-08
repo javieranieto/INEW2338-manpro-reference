@@ -2,3 +2,7 @@
 target/
 out/
 *.class
+
+# Database password and connection details: stay on YOUR computer only.
+# Copy db.properties.example to db.properties and fill it in.
+db.properties

@@ -30,6 +30,17 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- MySQL driver: teaches JDBC how to talk to a MySQL database.
+             No <version> needed: the Spring Boot parent above picks
+             one that works with everything else. "runtime" scope means
+             our code never uses its classes by name; JDBC finds it
+             on its own when we connect. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Test: brings in JUnit so we can write automatic checks
              in src/test/java. "test" scope means it's only used for tests,
              not shipped with the app. -->

@@ -1,0 +1,6 @@
+# Copy this file to "db.properties" (same folder) and fill in the values
+# your instructor gave you. db.properties is in .gitignore, so your
+# password never goes to GitHub. Do NOT put a real password in THIS file.
+db.url=jdbc:mysql://YOUR-HOST:3306/your_schema
+db.user=your_username
+db.password=your_password
